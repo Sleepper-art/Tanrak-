@@ -33,5 +33,9 @@ await page.goto('file:///home/user/Tanrak-/index.html', { waitUntil: 'domcontent
 2. Login gate: booking/announcements/documents blurred + `inert` pre-login; any credentials in `#loginForm` unlock (`body.is-authed`); logout via `#navAuthBtn` re-locks.
 3. Booking: pick `.fac-card`, fill `#bkDate`, click a `.slot`, submit → `#bkConfirm.is-on` with summary. Empty submit → `#bkError.is-on`.
 4. Pinned amenities: active `.am-img` index must track scroll progress through `#amPin` — test with instant jumps to 10/50/95% depth, expect panels 0/1/2.
-5. Mobile 390px: hamburger menu, no horizontal overflow.
+5. Mobile 390px: hamburger menu, no horizontal overflow. The nav row is tight — new nav-right items have overflowed it before, pushing the hamburger out of tap reach.
 6. `prefers-reduced-motion: reduce`: content visible, counters instant.
+7. Evening mode: `#themeBtn` toggles `html.evening` (body bg becomes `rgb(15, 22, 33)`), persists via localStorage.
+8. Gallery: `#galNext` advances `#galTrack` scrollLeft; `#galPrev` disabled at start.
+9. Session bookings: confirmed booking appears in `#bkMine`, survives reload (sessionStorage), `.bk-cancel` removes it.
+10. Weather chip: `#wxTemp` numeric, condition/sea strings translate with language.
