@@ -4,7 +4,17 @@ A private resident portal for **Tanrak**, a sea-view condominium in Rawai, Phuke
 
 ## Viewing
 
-Open `index.html` in any browser — no build step, no dependencies. To publish, enable **GitHub Pages** for this repository (Settings → Pages → deploy from branch) and the portal is live.
+Open `index.html` in any browser — no build step, no dependencies.
+
+## Publishing (one click)
+
+A deployment workflow is already included. To take the portal live at `https://sleepper-art.github.io/Tanrak-/`:
+
+1. Open the repository's **Settings → Pages**.
+2. Under *Build and deployment*, set **Source** to **GitHub Actions**.
+3. Go to the **Actions** tab → *Deploy to GitHub Pages* → **Run workflow** (afterwards every push deploys automatically).
+
+Until Pages is enabled, the workflow runs green and simply skips the deploy step.
 
 ## Features
 

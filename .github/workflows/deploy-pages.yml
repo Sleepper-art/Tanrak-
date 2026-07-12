@@ -26,16 +26,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Succeeds once Pages is enabled for the repo (Settings -> Pages ->
+      # Source: "GitHub Actions"). Until then the deploy steps are skipped
+      # so pushes stay green instead of failing.
       - name: Configure Pages
+        id: pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
         with:
           enablement: true
 
+      - name: Pages not enabled yet
+        if: steps.pages.outcome != 'success'
+        run: |
+          echo "GitHub Pages is not enabled for this repository yet." >> "$GITHUB_STEP_SUMMARY"
+          echo "Enable it under Settings -> Pages -> Source: GitHub Actions, then re-run this workflow." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload site
+        if: steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
       - name: Deploy
+        if: steps.pages.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
