@@ -63,6 +63,8 @@ async function buildIcons() {
     ["wallet_brass", "FaWallet", P.brass],
     ["userplus_brass", "FaUserPlus", P.brass],
     ["quote_brass", "FaQuoteLeft", P.brass],
+    ["pin_brass", "FaLocationDot", P.brass],
+    ["percent_brass", "FaPercent", P.brass],
   ];
   for (const [k, n, c] of set) await makeIcon(k, n, c);
 }
@@ -169,6 +171,58 @@ function hFlow(slide, x, y, w, h, steps, color) {
         fill: { color: P.brass }, line: { color: P.brass },
       });
     }
+  });
+}
+
+// compact competitor reference table — one white panel, hairline-separated rows
+const CT = {
+  channel: [1.02, 1.24], venue: [2.32, 2.92], area: [5.24, 1.00],
+  pkg: [6.24, 3.02], listed: [9.26, 1.56], net: [10.82, 1.49],
+};
+function compTable(slide, y, rows) {
+  const rowH = 0.41, headH = 0.58;
+  slide.addShape("roundRect", {
+    x: M, y, w: CW, h: headH + rows.length * rowH + 0.12, rectRadius: 0.08,
+    fill: { color: P.white }, line: { color: "E7E1D5", width: 1 }, shadow: sh({ blur: 10, offset: 2, opacity: 0.14 }),
+  });
+  const head = (lbl, col, align) => T(slide, lbl, {
+    x: CT[col][0], y: y + 0.2, w: CT[col][1], h: 0.26, fontFace: BODY, fontSize: 8,
+    bold: true, charSpacing: 1.2, color: "A6AEB6", align: align || "left", valign: "middle",
+  });
+  head("CHANNEL", "channel"); head("HOTEL / RESTAURANT", "venue"); head("AREA", "area");
+  head("PACKAGE", "pkg"); head("LISTED PRICE", "listed"); head("PER PERSON NET", "net", "right");
+  slide.addShape("line", { x: CT.channel[0], y: y + 0.52, w: 11.29, h: 0, line: { color: "E7E1D5", width: 1 } });
+
+  rows.forEach(([col, channel, venue, area, pkg, listed, net], i) => {
+    const ry = y + headH + i * rowH;
+    if (i > 0) slide.addShape("line", { x: CT.channel[0], y: ry, w: 11.29, h: 0, line: { color: "F2EDE2", width: 1 } });
+    slide.addShape("ellipse", {
+      x: CT.channel[0], y: ry + 0.165, w: 0.11, h: 0.11, fill: { color: col }, line: { color: col },
+    });
+    T(slide, channel, {
+      x: CT.channel[0] + 0.19, y: ry, w: CT.channel[1] - 0.19, h: rowH, fontFace: BODY,
+      fontSize: 9, bold: true, color: col, valign: "middle",
+    });
+    T(slide, venue, {
+      x: CT.venue[0], y: ry, w: CT.venue[1], h: rowH, fontFace: BODY, fontSize: 10,
+      bold: true, color: P.text, valign: "middle",
+    });
+    T(slide, area, {
+      x: CT.area[0], y: ry, w: CT.area[1], h: rowH, fontFace: BODY, fontSize: 9.5,
+      color: P.muted, valign: "middle",
+    });
+    T(slide, pkg, {
+      x: CT.pkg[0], y: ry, w: CT.pkg[1], h: rowH, fontFace: BODY, fontSize: 10,
+      color: "4A5560", valign: "middle",
+    });
+    T(slide, listed, {
+      x: CT.listed[0], y: ry, w: CT.listed[1], h: rowH, fontFace: BODY, fontSize: 10,
+      color: P.muted, valign: "middle",
+    });
+    T(slide, net, {
+      x: CT.net[0], y: ry, w: CT.net[1], h: rowH, fontFace: BODY, fontSize: 12,
+      bold: true, color: P.text, align: "right", valign: "middle",
+    });
   });
 }
 
@@ -673,7 +727,239 @@ async function build() {
     s.addNotes("ตารางสรุปว่าแต่ละแพลตฟอร์มควรขายอะไร");
   }
 
-  // ============================================================ 12. TOGETHER
+  // ============================================ 12. COMPETITOR REFERENCE (1)
+  {
+    const s = pres.addSlide();
+    s.background = { color: P.cream };
+    header(s, "MARKET REFERENCE  ·  HUNGRY HUB & KLOOK", "Competitor Packages");
+    compTable(s, 1.58, [
+      [P.hh, "Hungry Hub", "Prego Kata — OZO Phuket", "Kata", "Lunch Set for 2 (Party Pack) — 4 dishes", "฿1,350 / pack", "฿675"],
+      [P.hh, "Hungry Hub", "Portosino", "Phuket", "Premium Package — unlimited food", "฿799 NET", "฿799"],
+      [P.hh, "Hungry Hub", "Sears & Co. — Four Points Sheraton", "Patong", "All-you-can-eat BBQ & grill", "from ฿626 NET", "฿626"],
+      [P.hh, "Hungry Hub", "Sand Box Beachfront Bar & Eatery", "Phuket", "Beachfront dining package", "from ฿530", "฿530"],
+      [P.hh, "Hungry Hub", "MB All Seafood", "Phuket", "Seafood package", "from ฿463", "฿463"],
+      [P.hh, "Hungry Hub", "The Beach Phuket", "Kata", "Beachfront seafood & cocktails", "not published", "—"],
+      [P.kl, "Klook", "Bubbles — Grand Mercure Patong", "Patong", "Seafood Night Buffet (Monday)", "฿890 NET", "฿890"],
+      [P.kl, "Klook", "Bubbles — Grand Mercure Patong", "Patong", "Grand Seafood Buffet + soft drinks", "฿1,390 NET", "฿1,390"],
+      [P.kl, "Klook", "Blue Elephant", "Phuket Town", "Set Menu with Reservation", "฿1,850–2,600++", "฿2,177–3,060"],
+      [P.kl, "Klook", "Sears & Co. — Four Points Sheraton", "Patong", "Breakfast buffet + AYCE BBQ deal", "฿695 adult", "฿695"],
+    ]);
+    T(s, "All prices normalised to per person NET.  ++ prices converted at ×1.177 (10% service charge + 7% VAT).", {
+      x: M, y: 6.46, w: CW, h: 0.26, fontFace: BODY, fontSize: 9.5, color: "A6AEB6", valign: "middle",
+    });
+    footer(s, 12, false);
+    s.addNotes("Hungry Hub sits at 463-799 per person. Klook runs higher, 695-3,060, because its inventory is hotel buffets and fine-dining sets rather than independent restaurant packages.");
+  }
+
+  // ============================================ 13. COMPETITOR REFERENCE (2)
+  {
+    const s = pres.addSlide();
+    s.background = { color: P.cream };
+    header(s, "MARKET REFERENCE  ·  CHOPE", "Venues & Channel Price Bands");
+    compTable(s, 1.52, [
+      [P.ch, "Chope", "COAST Beach Club — Centara Grand", "Karon", "All-you-can-eat — food only", "฿1,590++", "฿1,871"],
+      [P.ch, "Chope", "COAST Beach Club — Centara Grand", "Karon", "All-you-can-eat + free-flow alcohol", "฿2,880++", "฿3,390"],
+      [P.ch, "Chope", "Kata Rocks Clubhouse", "Kata", "À la carte + Chope deals (no package)", "฿1,195–2,990++", "฿1,407–3,519"],
+      [P.ch, "Chope", "En Vogue · The Tavern · Cappadocia", "Kata / Karon", "Reservation + deals only", "not published", "—"],
+    ]);
+
+    // ---- price band chart
+    T(s, "PRICE BANDS — PER PERSON NET", {
+      x: M, y: 4.24, w: 5.0, h: 0.28, fontFace: BODY, fontSize: 9.5, bold: true,
+      charSpacing: 1.8, color: "A6AEB6", valign: "middle",
+    });
+    T(s, "The three channels do not compete for the same booking.", {
+      x: 6.6, y: 4.24, w: 6.03, h: 0.28, fontFace: BODY, fontSize: 11, italic: true,
+      color: P.muted, align: "right", valign: "middle",
+    });
+
+    const AX0 = 2.02, AX1 = 12.5, VMAX = 3500;
+    const xOf = (v) => AX0 + (v / VMAX) * (AX1 - AX0);
+    [1000, 2000, 3000].forEach((v) => {
+      s.addShape("line", { x: xOf(v), y: 4.58, w: 0, h: 1.68, line: { color: "EAE4D7", width: 1 } });
+    });
+    s.addShape("line", { x: AX0, y: 6.26, w: AX1 - AX0, h: 0, line: { color: "D8D2C6", width: 1 } });
+    [[0, "฿0"], [1000, "฿1,000"], [2000, "฿2,000"], [3000, "฿3,000"]].forEach(([v, lbl]) => {
+      T(s, lbl, {
+        x: xOf(v) - 0.4, y: 6.3, w: 0.8, h: 0.24, fontFace: BODY, fontSize: 8.5,
+        color: "A6AEB6", align: "center", valign: "middle",
+      });
+    });
+
+    [
+      ["Hungry Hub", P.hh, 463, 799, 630],
+      ["Klook", P.kl, 695, 3060, 1390],
+      ["Chope", P.ch, 1407, 3390, 1871],
+    ].forEach(([name, col, lo, hi, med], i) => {
+      const y = 4.66 + i * 0.60;
+      T(s, [
+        { text: name + "\n", options: { fontSize: 10.5, bold: true, color: P.text } },
+        { text: "฿" + lo.toLocaleString() + "–" + hi.toLocaleString(), options: { fontSize: 8.5, color: P.muted } },
+      ], { x: M, y: y - 0.04, w: 1.25, h: 0.42, fontFace: BODY, valign: "middle", lineSpacingMultiple: 1.15 });
+      s.addShape("roundRect", {
+        x: xOf(lo), y, w: xOf(hi) - xOf(lo), h: 0.34, rectRadius: 0.05,
+        fill: { color: col }, line: { color: col },
+      });
+      s.addShape("line", {
+        x: xOf(med), y: y + 0.04, w: 0, h: 0.26, line: { color: P.white, width: 2 },
+      });
+      T(s, "฿" + med.toLocaleString(), {
+        x: xOf(med) + 0.07, y, w: 0.9, h: 0.34, fontFace: BODY, fontSize: 8.5, bold: true,
+        color: P.white, valign: "middle",
+      });
+    });
+    T(s, "White marker = channel median", {
+      x: M, y: 6.56, w: 5, h: 0.24, fontFace: BODY, fontSize: 8.5, color: "A6AEB6", valign: "middle",
+    });
+    footer(s, 13, false);
+    s.addNotes("Chope carries no package mechanic — it lists premium venues for reservation only. The band chart shows the three channels occupying separate price tiers, so one venue can list on all three without price conflict.");
+  }
+
+  // ============================================ 14. PREGO KATA TEARDOWN
+  {
+    const s = pres.addSlide();
+    s.background = { color: P.ink };
+    header(s, "CLOSEST DIRECT COMPARISON", "Inside the Leading Kata Package", { dark: true });
+
+    s.addShape("roundRect", {
+      x: M, y: 1.6, w: 4.85, h: 4.72, rectRadius: 0.1,
+      fill: { color: P.ink2 }, line: { color: P.ink3, width: 1 },
+    });
+    T(s, "HUNGRY HUB  ·  KATA BEACH", {
+      x: 1.08, y: 1.9, w: 4.1, h: 0.26, fontFace: BODY, fontSize: 9, bold: true,
+      charSpacing: 1.6, color: P.hh, valign: "middle",
+    });
+    T(s, "Prego Kata", {
+      x: 1.08, y: 2.2, w: 4.1, h: 0.5, fontFace: HEAD, fontSize: 28, bold: true,
+      color: P.cream, valign: "middle",
+    });
+    T(s, "OZO Phuket  ·  Italian  ·  Google 4.6", {
+      x: 1.08, y: 2.72, w: 4.1, h: 0.3, fontFace: BODY, fontSize: 11, color: P.mutedD, valign: "middle",
+    });
+    T(s, "฿1,350", {
+      x: 1.08, y: 3.24, w: 4.1, h: 0.86, fontFace: HEAD, fontSize: 50, bold: true,
+      color: P.brass, valign: "middle",
+    });
+    T(s, "NET / PACK  (1–2 PEOPLE)", {
+      x: 1.08, y: 4.14, w: 4.1, h: 0.28, fontFace: BODY, fontSize: 10, bold: true,
+      charSpacing: 1.8, color: P.mutedD, valign: "middle",
+    });
+    T(s, [
+      { text: "was ฿1,954", options: { strike: true, color: "7C8894", fontSize: 12 } },
+      { text: "     −31%", options: { color: P.brassLt, fontSize: 12, bold: true } },
+    ], { x: 1.08, y: 4.54, w: 4.1, h: 0.3, fontFace: BODY, valign: "middle" });
+    s.addShape("line", { x: 1.08, y: 5.02, w: 3.9, h: 0, line: { color: P.ink3, width: 1 } });
+    T(s, "= ฿675 per person", {
+      x: 1.08, y: 5.14, w: 4.1, h: 0.38, fontFace: HEAD, fontSize: 20, bold: true,
+      color: P.cream, valign: "middle",
+    });
+    T(s, "4 dishes plus 1 water per person.\nNo alcoholic drink included.", {
+      x: 1.08, y: 5.58, w: 4.1, h: 0.6, fontFace: BODY, fontSize: 11,
+      color: P.mutedD, valign: "top", lineSpacingMultiple: 1.3,
+    });
+
+    T(s, "HOW THE PACKAGE IS BUILT", {
+      x: 6.0, y: 1.66, w: 6.63, h: 0.28, fontFace: BODY, fontSize: 9.5, bold: true,
+      charSpacing: 1.8, color: P.brass, valign: "middle",
+    });
+    [
+      "Priced per pack for 2 people — not per person",
+      "Strike-through value engineered exactly: 577×2 + 400×2 = ฿1,954",
+      "31% discount depth — ฿337 effective per dish against ฿488 list",
+      "Choose-your-own: 2 items from Group C + 2 items from Group D",
+      "44% price gap between the two groups (฿577 vs ฿400)",
+      "Water only — alcohol is not part of the package",
+      "Platform-exclusive badge, 14-month validity window",
+      "Every dish photo is AI-generated — no real photography supplied",
+    ].forEach((t, i) => bulletRow(s, 6.0, 2.06 + i * 0.55, 6.63, t, P.brass, true, 12));
+    footer(s, 14, true);
+    s.addNotes("Prego Kata is the one competitor package captured from the live platform page. It is also the fairest comparison: hotel restaurant, Kata Beach, Google 4.6, walking distance.");
+  }
+
+  // ============================================ 15. MARKET STRUCTURE
+  {
+    const s = pres.addSlide();
+    s.background = { color: P.cream };
+    header(s, "MARKET STRUCTURE", "Four Findings from the Competitive Set");
+
+    const fw = 3.41, fh = 2.42;
+    [
+      ["utensils_brass", "Food volume is the product", "Every package is a buffet, AYCE or multi-dish set. None sells entertainment."],
+      ["glass_brass", "Alcohol is the upsell tier", "Free-flow drinks cost 81% more at COAST — ฿1,590 against ฿2,880 before tax."],
+      ["percent_brass", "NET vs ++ distorts the shelf", "A ++ price reads about 18% cheaper on the listing than the guest pays."],
+      ["pin_brass", "Kata is under-supplied", "Klook carries no Kata dining inventory. Patong is the only contested area."],
+    ].forEach(([ic, ttl, body], i) => {
+      const x = M + (i % 2) * (fw + 0.18);
+      const y = 1.58 + Math.floor(i / 2) * (fh + 0.14);
+      s.addShape("roundRect", {
+        x, y, w: fw, h: fh, rectRadius: 0.08,
+        fill: { color: P.white }, line: { color: "E7E1D5", width: 1 }, shadow: sh({ blur: 10, offset: 2, opacity: 0.14 }),
+      });
+      badge(s, x + 0.36, y + 0.28, 0.6, P.ink, ic, 0.17);
+      T(s, ttl, {
+        x: x + 0.36, y: y + 0.98, w: fw - 0.72, h: 0.52, fontFace: HEAD, fontSize: 16, bold: true,
+        color: P.text, valign: "top", lineSpacingMultiple: 1.02,
+      });
+      T(s, body, {
+        x: x + 0.36, y: y + 1.54, w: fw - 0.72, h: 0.76, fontFace: BODY, fontSize: 10.5,
+        color: P.muted, valign: "top", lineSpacingMultiple: 1.2,
+      });
+    });
+
+    s.addShape("roundRect", {
+      x: 7.95, y: 1.62, w: 4.68, h: 4.8, rectRadius: 0.08,
+      fill: { color: P.white }, line: { color: "E7E1D5", width: 1 }, shadow: sh({ blur: 10, offset: 2, opacity: 0.14 }),
+    });
+    T(s, "CHANNEL COVERAGE BY AREA", {
+      x: 8.29, y: 1.9, w: 4.0, h: 0.28, fontFace: BODY, fontSize: 9.5, bold: true,
+      charSpacing: 1.6, color: "A6AEB6", valign: "middle",
+    });
+    T(s, "Venues found per area, by channel", {
+      x: 8.29, y: 2.18, w: 4.0, h: 0.26, fontFace: BODY, fontSize: 10, color: P.muted, valign: "middle",
+    });
+    const cA = 8.29, cH = 9.69, cK = 10.55, cC = 11.41, cwN = 0.86;
+    [["HUNGRY HUB", cH], ["KLOOK", cK], ["CHOPE", cC]].forEach(([lbl, cx]) => {
+      T(s, lbl, {
+        x: cx, y: 2.6, w: cwN, h: 0.26, fontFace: BODY, fontSize: 7.5, bold: true,
+        charSpacing: 0.6, color: "A6AEB6", align: "center", valign: "middle",
+      });
+    });
+    s.addShape("line", { x: cA, y: 2.92, w: 4.0, h: 0, line: { color: "EDE7DA", width: 1 } });
+    [
+      ["Kata", "2", "0", "2"],
+      ["Karon", "—", "—", "3"],
+      ["Patong", "2", "2", "—"],
+      ["Phuket Town", "—", "1", "—"],
+    ].forEach(([area, a, b, c], i) => {
+      const y = 3.04 + i * 0.58;
+      if (i > 0) s.addShape("line", { x: cA, y: y - 0.06, w: 4.0, h: 0, line: { color: "F2EDE2", width: 1 } });
+      T(s, area, {
+        x: cA, y, w: 1.4, h: 0.44, fontFace: BODY, fontSize: 11.5, bold: true, color: P.text, valign: "middle",
+      });
+      [[a, cH], [b, cK], [c, cC]].forEach(([val, cx]) => {
+        const gap = val === "0";
+        if (gap) {
+          s.addShape("roundRect", {
+            x: cx + 0.19, y: y + 0.04, w: 0.48, h: 0.36, rectRadius: 0.05,
+            fill: { color: "FBF3DC" }, line: { color: "EBDDAF", width: 1 },
+          });
+        }
+        T(s, val, {
+          x: cx, y, w: cwN, h: 0.44, fontFace: BODY, fontSize: 13, bold: true,
+          color: gap ? "8A6D1F" : (val === "—" ? "BDC4CB" : P.text), align: "center", valign: "middle",
+        });
+      });
+    });
+    s.addShape("line", { x: cA, y: 5.22, w: 4.0, h: 0, line: { color: "EDE7DA", width: 1 } });
+    T(s, "Klook has no Kata Beach dining inventory in the set reviewed.\nPatong is the only area where both package platforms are active.", {
+      x: cA, y: 5.36, w: 4.0, h: 0.9, fontFace: BODY, fontSize: 10,
+      color: P.muted, valign: "top", lineSpacingMultiple: 1.25,
+    });
+    footer(s, 15, false);
+    s.addNotes("Source note: Prego Kata was captured from the live platform page. The remaining rows are compiled from platform listings and venue sources and should be screenshot-verified before the figures are presented as confirmed.");
+  }
+
+  // ============================================================ 16. TOGETHER
   {
     const s = pres.addSlide();
     s.background = { color: P.ink };
@@ -736,11 +1022,11 @@ async function build() {
     T(s, "แต่ละช่องทางมี Customer Journey และ Sales Objective ที่ต่างกัน จึงทำงานร่วมกันได้โดยไม่ต้องแข่งขันกันเอง", {
       x: M, y: 6.16, w: CW, h: 0.42, fontFace: BODY, fontSize: 12.5, color: P.mutedD, valign: "middle",
     });
-    footer(s, 12, true);
+    footer(s, 16, true);
     s.addNotes("3 ช่องทางส่งลูกค้าเข้าร้านคนละแบบ ผลลัพธ์รวมคือลูกค้าใหม่ ที่นั่งเต็มขึ้น และยอดใช้จ่ายต่อคนสูงขึ้น");
   }
 
-  // ============================================================ 13. CLOSE
+  // ============================================================ 17. CLOSE
   {
     const s = pres.addSlide();
     s.background = { color: P.ink };
@@ -782,7 +1068,7 @@ async function build() {
     T(s, "ทั้ง 3 ช่องทางถูกใช้เพื่อเพิ่มลูกค้าและรายได้ โดยยังคงรักษา Positioning ของ The Glass Room เอาไว้", {
       x: 1.1, y: 5.72, w: 11.13, h: 0.42, fontFace: BODY, fontSize: 12.5, color: P.mutedD, valign: "middle",
     });
-    footer(s, 13, true);
+    footer(s, 17, true);
     s.addNotes("สรุปเป้าหมาย: ลูกค้าใหม่ ที่นั่งเต็มขึ้น ยอดต่อหัวสูงขึ้น โดยรักษา Positioning ของร้าน");
   }
 
